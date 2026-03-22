@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>雲的故鄉・法治傳承｜實境解謎</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Noto Sans TC"', 'sans-serif'] },
+                    colors: {
+                        tribal: {
+                            dark: '#2d241e',
+                            red: '#8b2626',
+                            gold: '#d4af37',
+                            light: '#f4ebd8',
+                            green: '#3b5336'
+                        }
+                    },
+                    animation: {
+                        'bounce-short': 'bounce 0.5s ease-in-out 1',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f4ebd8;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4af37' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="text-tribal-dark antialiased h-screen flex flex-col items-center overflow-hidden">
+
+    <header class="w-full max-w-md bg-tribal-dark text-tribal-light p-4 shadow-lg sticky top-0 z-10">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i class="ph-fill ph-mountains text-2xl text-tribal-gold"></i>
+                <h1 class="font-bold text-lg tracking-wider">法治國小實境解謎</h1>
+            </div>
+            <button id="btn-home" class="hidden text-tribal-gold p-1" onclick="goHome()">
+                <i class="ph ph-house text-2xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="w-full max-w-md flex-1 overflow-y-auto hide-scrollbar p-4 pb-10 relative">
+        
+        <div id="screen-home" class="space-y-6 fade-in block">
+            <div class="bg-white p-6 rounded-2xl shadow-md border-t-8 border-tribal-red">
+                <div class="flex justify-center mb-4">
+                    <span class="bg-tribal-red text-white text-[10px] px-3 py-1 rounded-full tracking-widest">EST. 1937</span>
+                </div>
+                <h2 class="text-3xl font-black mb-2 text-center text-tribal-dark">武界之巔的密碼</h2>
+                <p class="text-sm text-gray-600 mb-4 leading-relaxed text-center">
+                    各位守護者，請選擇您的探險路線，開啟這段跨越時空的布農文化之旅。
+                </p>
+                
+                <div class="space-y-4 mt-6">
+                    <button onclick="selectTeam('team1')" class="w-full text-left bg-tribal-dark text-white p-5 rounded-2xl shadow-xl hover:scale-[1.02] active:scale-95 transition-all relative overflow-hidden group">
+                        <div class="absolute right-[-10%] top-[-10%] opacity-10 group-hover:rotate-12 transition-transform">
+                            <i class="ph-fill ph-sun-horizon text-9xl"></i>
+                        </div>
+                        <h3 class="font-bold text-xl text-tribal-gold mb-1">路線一：象形時光隊</h3>
+                        <p class="text-xs opacity-70">探索馬古德凡象形曆的小米祭儀紀錄。</p>
+                    </button>
+
+                    <button onclick="selectTeam('team2')" class="w-full text-left bg-tribal-green text-white p-5 rounded-2xl shadow-xl hover:scale-[1.02] active:scale-95 transition-all relative overflow-hidden group">
+                        <div class="absolute right-[-10%] top-[-10%] opacity-10 group-hover:rotate-12 transition-transform">
+                            <i class="ph-fill ph-book-open text-9xl"></i>
+                        </div>
+                        <h3 class="font-bold text-xl text-tribal-gold mb-1">路線二：空間美學隊</h3>
+                        <p class="text-xs opacity-70">發掘布讀美學書屋與新校舍的建築靈魂。</p>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <button onclick="resetData()" class="text-xs text-gray-400 hover:text-tribal-red underline transition">清除所有進度重新開始</button>
+            </div>
+        </div>
+
+        <div id="screen-missions" class="hidden space-y-4 fade-in">
+            <div class="bg-white/80 backdrop-blur p-4 rounded-2xl sticky top-0 z-20 shadow-sm border border-white">
+                <h2 id="team-title" class="text-lg font-black text-tribal-dark mb-2"></h2>
+                <div class="w-full bg-gray-200 rounded-full h-2 mb-1 overflow-hidden">
+                    <div id="progress-bar" class="bg-tribal-red h-full rounded-full transition-all duration-700" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-[10px] font-bold text-gray-500 uppercase tracking-widest">
+                    <span>Progress</span>
+                    <span id="progress-text">0 / 10</span>
+                </div>
+            </div>
+
+            <div id="mission-list" class="grid grid-cols-1 gap-3">
+                </div>
+        </div>
+
+        <div id="screen-certificate" class="hidden text-center space-y-6 py-4 fade-in">
+            <div id="certificate-card" class="bg-white p-8 rounded-2xl shadow-2xl border-4 border-tribal-gold relative overflow-hidden mx-2">
+                <div class="absolute top-0 left-0 w-full h-3 bg-tribal-red"></div>
+                <div class="my-6">
+                    <i class="ph-fill ph-seal-check text-7xl text-tribal-gold animate-bounce-short"></i>
+                </div>
+                <h2 class="text-3xl font-black text-tribal-dark mb-1 tracking-widest">文化守護認證</h2>
+                <div class="h-1 w-20 bg-tribal-gold mx-auto mb-6"></div>
+                
+                <p class="text-sm text-gray-700 leading-relaxed text-center mb-8 px-2">
+                    恭喜您成功解開了隱藏在 <span class="font-bold text-tribal-red">武界山嵐</span> 中的古老密碼。您展現了卓越的觀察力，正式成為法治國小文化教育守護者。
+                </p>
+
+                <div class="bg-tribal-light/50 p-4 rounded-xl border border-dashed border-tribal-gold mb-4">
+                    <p class="text-[10px] text-gray-500 mb-1 uppercase tracking-tighter">Verification Code</p>
+                    <p id="cert-code" class="text-lg font-mono font-bold text-tribal-dark"></p>
+                </div>
+                <p class="text-[10px] text-gray-400">認證單位：南投縣法治國民小學</p>
+            </div>
+
+            <button onclick="goHome()" class="bg-tribal-dark text-white px-8 py-4 rounded-full font-bold shadow-lg w-full active:scale-95 transition">
+                返回大廳
+            </button>
+        </div>
+    </main>
+
+    <div id="modal-mission" class="fixed inset-0 bg-tribal-dark/80 z-50 hidden flex items-center justify-center p-4 backdrop-blur-md">
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl transform transition-all" id="modal-content">
+            <div class="bg-tribal-dark p-5 flex justify-between items-center text-white">
+                <span id="modal-tag" class="text-[10px] bg-tribal-red px-2 py-1 rounded shadow-inner font-bold">TASK</span>
+                <button onclick="closeModal()" class="w-8 h-8 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20">
+                    <i class="ph ph-x font-bold"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-5">
+                <div>
+                    <h3 id="modal-title" class="text-xl font-black text-tribal-dark mb-2"></h3>
+                    <div class="bg-orange-50 p-4 rounded-2xl border-l-4 border-tribal-gold italic text-sm text-gray-600 leading-relaxed">
+                        <i class="ph-fill ph-quotes text-tribal-gold"></i>
+                        <span id="modal-clue"></span>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <label id="modal-question" class="block font-bold text-tribal-dark leading-relaxed"></label>
+                    <input type="text" id="modal-input" placeholder="請在此輸入答案" 
+                           class="w-full bg-gray-100 border-2 border-transparent rounded-2xl px-4 py-4 focus:bg-white focus:border-tribal-red transition-all outline-none text-center font-bold text-lg">
+                    <p id="modal-error" class="text-red-500 text-xs text-center hidden animate-pulse font-bold">密碼不正確，請重新觀察周遭！</p>
+                </div>
+                
+                <button onclick="checkAnswer()" class="w-full bg-tribal-red text-white font-black py-4 rounded-2xl shadow-lg active:scale-95 transition-transform">
+                    驗證密碼
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 資料庫與邏輯 (與您提供的內容對接並優化)
+        const gameData = {
+            team1: {
+                title: '象形時光隊：小米曆解碼',
+                prefix: 'M',
+                missions: [
+                    { id: '01', name: '開墾的序曲', clue: '觀察象形曆第一格，那些斜線代表什麼？', question: '符號中的「斜線」代表何種農具？', answers: ['鋤頭', 'hoe'] },
+                    { id: '02', name: '鳴鳥的暗示', clue: '自然界的時鐘，白色花朵盛開。', question: '根據象形曆，哪一種花盛開時最適合播種？', answers: ['李花', 'plum'] },
+                    { id: '03', name: '迴轉的小米', clue: '除草祭後的遊戲，轉動吧！', question: '為了祈望小米成長，會進行哪種旋轉活動？', answers: ['陀螺', '打陀螺', 'top'] },
+                    { id: '04', name: '鹿耳的戰場', clue: '射耳祭的勇氣測試。', question: '祭典中射擊「鹿耳」，是因為鹿的體型如何？', answers: ['大', '較大', '體型較大'] },
+                    { id: '05', name: '禁忌的圓缺', clue: '跟著月亮的律動走。', question: '哪種月相代表「怯除不好」，適合除草？', answers: ['月缺', '缺'] },
+                    { id: '06', name: '首飾的傳承', clue: '給新生兒的祝福。', question: '除了掛首飾，長輩還會進行哪項重要儀式？', answers: ['命名', '取名', 'naming'] },
+                    { id: '07', name: '織布的經緯', clue: '少女織布的古老歌謠。', question: '「少女織布」在象形曆中排在什麼祭儀之後？', answers: ['狩獵祭', '狩獵', 'hunt'] },
+                    { id: '08', name: '五弦的共鳴', clue: '彈撥山林間的聲音。', question: '紀錄中利用五根弦演奏的樂器名稱？', answers: ['五弦琴', '5弦琴', 'penta'] },
+                    { id: '09', name: '入倉的守護', clue: '小米的歸宿，祈求永續。', question: '負責紀錄小米入庫、祈求糧食永續的祭典？', answers: ['入倉祭', '入倉'] },
+                    { id: '10', name: '最後的圖騰', clue: '1937年的守護者。', question: '這套曆法是在信義鄉哪位頭目的家中發現的？', answers: ['馬古德凡', 'magu'] }
+                ]
+            },
+            team2: {
+                title: '空間美學隊：建築交響詩',
+                prefix: 'B',
+                missions: [
+                    { id: '01', name: '綠色的祝福', clue: '111年落成，手編的祈福。', question: '綵帶是由家長親自編製的哪一科植物？', answers: ['石松', '石松科'] },
+                    { id: '02', name: '書屋的幾何學', clue: '二樓的文化閱讀空間。', question: '這個美學空間的全名為何？', answers: ['美學書屋', '布農布讀美學書屋'] },
+                    { id: '03', name: '火雞的求愛信', clue: '武界常見的鄰居。', question: '公火雞求愛時會做出類似哪種鳥類的動作？', answers: ['孔雀', 'peacock'] },
+                    { id: '04', name: '三樓的視野', clue: '新校舍的功能美學。', question: '校舍三樓的主要功能為何？', answers: ['教師宿舍', '宿舍', 'dorm'] },
+                    { id: '05', name: '美學的推手', clue: '建築背後的設計師。', question: '負責新校舍規劃設計的建築師名字？', answers: ['陳世國', '世國'] },
+                    { id: '06', name: '運動的榮耀', clue: '前進世界盃的少棒隊。', question: '本校棒球隊曾奪得哪項全國賽冠軍？', answers: ['toto', 'toto盃'] },
+                    { id: '07', name: '魔法修復師', clue: '國美館的藝術體驗。', question: '將「典藏修護」概念轉化為課程的名稱？', answers: ['醫紙神功', 'repair'] },
+                    { id: '08', name: '天籟的領隊', clue: '走向世界的童韻合唱團。', question: '帶領師生參與計畫的現任校長是誰？', answers: ['周詠菡', '詠菡'] },
+                    { id: '09', name: '茲土有情的旋律', clue: '席德進畫作與古調。', question: '搭配畫作演繹的傳統古調名稱？', answers: ['思念家鄉', '思念'] },
+                    { id: '10', name: '企業的暖流', clue: '200萬元的閱讀愛心。', question: '捐贈圖書室設備的董事長是誰？', answers: ['鄭進文', '進文'] }
+                ]
+            }
+        };
+
+        let currentTeam = localStorage.getItem('fazhiActiveTeam') || '';
+        let userData = JSON.parse(localStorage.getItem('fazhiPuzzleData')) || { team1: [], team2: [] };
+        let currentMissionIndex = -1;
+
+        // 初始化
+        window.onload = () => {
+            if (currentTeam) selectTeam(currentTeam);
+        };
+
+        function selectTeam(teamId) {
+            currentTeam = teamId;
+            localStorage.setItem('fazhiActiveTeam', teamId);
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-missions').classList.remove('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+            document.getElementById('team-title').innerText = gameData[teamId].title;
+            renderMissions();
+            checkCompletion(false);
+        }
+
+        function renderMissions() {
+            const listContainer = document.getElementById('mission-list');
+            listContainer.innerHTML = '';
+            const team = gameData[currentTeam];
+            
+            team.missions.forEach((m, idx) => {
+                const done = userData[currentTeam].includes(m.id);
+                const card = document.createElement('div');
+                card.className = `p-5 rounded-2xl shadow-sm border-2 transition-all cursor-pointer flex items-center justify-between ${done ? 'bg-white border-green-200 opacity-80' : 'bg-white border-transparent hover:border-tribal-gold'}`;
+                card.onclick = () => { if(!done) openModal(idx); };
+                card.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <span class="text-2xl font-black ${done ? 'text-green-500' : 'text-gray-200'}">${idx + 1}</span>
+                        <div>
+                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">${team.prefix}-${m.id}</p>
+                            <h4 class="font-bold text-tribal-dark">${m.name}</h4>
+                        </div>
+                    </div>
+                    <div>${done ? '<i class="ph-fill ph-check-circle text-2xl text-green-500"></i>' : '<i class="ph ph-lock text-xl text-gray-300"></i>'}</div>
+                `;
+                listContainer.appendChild(card);
+            });
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const total = gameData[currentTeam].missions.length;
+            const done = userData[currentTeam].length;
+            const perc = (done / total) * 100;
+            document.getElementById('progress-bar').style.width = perc + '%';
+            document.getElementById('progress-text').innerText = `${done} / ${total}`;
+        }
+
+        function openModal(index) {
+            currentMissionIndex = index;
+            const m = gameData[currentTeam].missions[index];
+            document.getElementById('modal-title').innerText = m.name;
+            document.getElementById('modal-clue').innerText = m.clue;
+            document.getElementById('modal-question').innerText = m.question;
+            document.getElementById('modal-input').value = '';
+            document.getElementById('modal-error').classList.add('hidden');
+            document.getElementById('modal-mission').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-mission').classList.add('hidden');
+        }
+
+        function checkAnswer() {
+            const input = document.getElementById('modal-input').value.trim().toLowerCase();
+            const m = gameData[currentTeam].missions[currentMissionIndex];
+            const isCorrect = m.answers.some(a => input.includes(a.toLowerCase()));
+
+            if (isCorrect) {
+                if (!userData[currentTeam].includes(m.id)) {
+                    userData[currentTeam].push(m.id);
+                    localStorage.setItem('fazhiPuzzleData', JSON.stringify(userData));
+                }
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: ['#8b2626', '#d4af37', '#3b5336'] });
+                closeModal();
+                renderMissions();
+                checkCompletion(true);
+            } else {
+                document.getElementById('modal-error').classList.remove('hidden');
+                document.getElementById('modal-content').classList.add('animate-bounce-short');
+                setTimeout(() => document.getElementById('modal-content').classList.remove('animate-bounce-short'), 500);
+            }
+        }
+
+        function checkCompletion(delayed) {
+            if (userData[currentTeam].length === gameData[currentTeam].missions.length) {
+                setTimeout(() => {
+                    document.getElementById('screen-missions').classList.add('hidden');
+                    document.getElementById('screen-certificate').classList.remove('hidden');
+                    const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+                    document.getElementById('cert-code').innerText = `${gameData[currentTeam].prefix}-FAZHI-${code}`;
+                }, delayed ? 1000 : 0);
+            }
+        }
+
+        function goHome() {
+            document.getElementById('screen-home').classList.remove('hidden');
+            document.getElementById('screen-missions').classList.add('hidden');
+            document.getElementById('screen-certificate').classList.add('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+            currentTeam = '';
+            localStorage.removeItem('fazhiActiveTeam');
+        }
+
+        function resetData() {
+            if (confirm("這將清除所有進度，確定嗎？")) {
+                localStorage.clear();
+                userData = { team1: [], team2: [] };
+                goHome();
+            }
+        }
+    </script>
+</body>
+</html>
